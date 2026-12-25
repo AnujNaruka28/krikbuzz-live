@@ -9,10 +9,19 @@ import { leaderboardRouter } from "./modules/leaderboard/leaderboard.routes.js";
 import { chatRouter } from "./modules/chat/chat.routes.js";
 import { askRouter } from "./modules/ask/ask.routes.js";
 
+function parseOrigins(raw: string): string[] | true {
+  const list = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (list.includes("*")) return true;
+  return list;
+}
+
 export function createApp() {
   const app = express();
 
-  app.use(cors({ origin: env.CORS_ORIGIN }));
+  app.use(cors({ origin: parseOrigins(env.CORS_ORIGIN) }));
   app.use(express.json({ limit: "100kb" }));
 
   app.get("/api/health", (_req, res) => {

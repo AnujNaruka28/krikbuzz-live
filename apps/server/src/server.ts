@@ -4,6 +4,7 @@ import { createApp } from "./app.js";
 import { attachWebSocketServer } from "./modules/realtime/socket.server.js";
 import { matchService } from "./modules/matches/match.service.js";
 import { simulator } from "./simulator/simulator.service.js";
+import { aiService } from "./modules/ai/ai.service.js";
 import { pool } from "./infrastructure/db/pool.js";
 
 async function main() {
@@ -18,6 +19,9 @@ async function main() {
   httpServer.listen(env.PORT, () => {
     console.log(`[krikbuzz] server listening on http://localhost:${env.PORT}`);
     console.log(`[krikbuzz] websocket at ws://localhost:${env.PORT}/ws`);
+    console.log(
+      `[krikbuzz] AI provider: ${aiService.configuredProvider ?? "deterministic fallback (no API key set)"}`
+    );
   });
 
   const shutdown = async () => {

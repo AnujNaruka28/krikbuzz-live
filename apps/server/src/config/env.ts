@@ -7,6 +7,11 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16),
   JWT_EXPIRES_IN: z.string().default("7d"),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
+  DEMO_TICK_MS: z.coerce.number().int().min(500).max(3000).default(3000),
+  GROQ_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
+  OPENROUTER_API_KEY: z.string().optional(),
+  LLM_MODEL: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

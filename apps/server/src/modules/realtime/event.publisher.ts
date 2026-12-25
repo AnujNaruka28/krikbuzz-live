@@ -1,5 +1,5 @@
 import type { WebSocket } from "ws";
-import type { Ball, ChatMessage, WsServerMessage } from "@krikbuzz/shared";
+import type { Ball, ChatMessage, InningsSummary, WsServerMessage } from "@krikbuzz/shared";
 
 export interface RoomClient {
   ws: WebSocket;
@@ -48,6 +48,20 @@ export const eventPublisher = {
 
   publishBall(matchId: string, ball: Ball) {
     const msg: WsServerMessage = { type: "ball", seq: ball.seq, ball };
+    const room = rooms.get(roomKey(matchId));
+    if (!room) return;
+    for (const client of room) deliver(client, msg);
+  },
+
+  publishCommentary(matchId: string, seq: number, commentary: string) {
+    const msg: WsServerMessage = { type: "commentary", seq, commentary };
+    const room = rooms.get(roomKey(matchId));
+    if (!room) return;
+    for (const client of room) deliver(client, msg);
+  },
+
+  publishSummary(matchId: string, summary: InningsSummary) {
+    const msg: WsServerMessage = { type: "summary", summary };
     const room = rooms.get(roomKey(matchId));
     if (!room) return;
     for (const client of room) deliver(client, msg);

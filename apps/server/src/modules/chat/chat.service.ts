@@ -1,5 +1,6 @@
 import { chatRepository } from "./chat.repository.js";
 import { matchRepository } from "../matches/match.repository.js";
+import { aiService } from "../ai/ai.service.js";
 import { rateLimit } from "../../shared/utils/rateLimit.js";
 import {
   notFound,
@@ -12,17 +13,6 @@ import type { ChatRow } from "./chat.repository.js";
 
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 10_000;
-
-// Placeholder moderation — swap for the LLM moderator in Phase 8.
-// Returns true if the message should be blocked.
-const BLOCKED_PATTERNS = [
-  /\b(kill yourself|kys|go die|chutiya|madarchod|bhenchod|randi|harami)\b/i,
-  /(https?:\/\/|www\.)/i, // no links in fan chat
-];
-
-function moderate(text: string): boolean {
-  return BLOCKED_PATTERNS.some((re) => re.test(text));
-}
 
 function toChatMessage(row: ChatRow): ChatMessage {
   return {
@@ -48,11 +38,16 @@ export const chatService = {
       throw tooManyRequests("Slow down — max 5 messages per 10 seconds");
     }
 
-    const status = moderate(text) ? "blocked" : "approved";
+    const mod = await aiService.moderateMessage(text);
+    const status = mod.blocked ? "blocked" : "approved";
     const row = await chatRepository.insert(userId, matchId, text, status);
 
-    if (status === "blocked") {
-      throw unprocessable("Message blocked by moderation");
+    if (mod.blocked) {
+      throw unprocessable(
+        mod.reason
+          ? `Message blocked by moderation: ${mod.reason}`
+          : "Message blocked by moderation"
+      );
     }
 
     const message = toChatMessage({ ...row, name: userName });

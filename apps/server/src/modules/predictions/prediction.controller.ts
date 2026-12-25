@@ -15,4 +15,13 @@ export const predictionController = {
       next(err);
     }
   },
+
+  async mine(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await predictionService.mine(req.user!.id, req.params.id);
+      res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  },
 };

@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { authRepository } from "./auth.repository.js";
 import { signToken, type AuthUser } from "../../shared/middleware/auth.js";
-import { badRequest, unauthorized } from "../../shared/errors/AppError.js";
+import { conflict, unauthorized } from "../../shared/errors/AppError.js";
 import type { SignupInput, LoginInput, AuthResponse } from "./auth.dto.js";
 
 function toAuthResponse(user: AuthUser, includeToken = true): AuthResponse {
@@ -14,7 +14,7 @@ function toAuthResponse(user: AuthUser, includeToken = true): AuthResponse {
 export const authService = {
   async signup(input: SignupInput): Promise<AuthResponse> {
     const existing = await authRepository.findByEmail(input.email);
-    if (existing) throw badRequest("Email already registered");
+    if (existing) throw conflict("Email already registered");
 
     const passwordHash = await bcrypt.hash(input.password, 10);
     const row = await authRepository.createUser(

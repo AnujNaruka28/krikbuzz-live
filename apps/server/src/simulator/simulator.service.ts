@@ -1,29 +1,30 @@
+import { env } from "../config/env.js";
 import { matchService } from "../modules/matches/match.service.js";
 import { generateOutcome } from "./outcome.generator.js";
-
-const TICK_MS = 3000;
 
 let timer: NodeJS.Timeout | null = null;
 let running = false;
 let ticking = false;
 
-async function tick() {
-  if (ticking) return; // guard against overlapping deliveries
-  ticking = true;
+async function tick(matchId = matchService.demoMatchId) {
+  if (ticking && matchId === matchService.demoMatchId) return null;
+  if (matchId === matchService.demoMatchId) ticking = true;
   try {
-    await matchService.processDelivery(matchService.demoMatchId, generateOutcome());
+    return await matchService.processDelivery(matchId, generateOutcome());
   } catch (err) {
     console.error("[simulator] delivery failed:", err);
+    if (matchId !== matchService.demoMatchId) throw err;
+    return null;
   } finally {
-    ticking = false;
+    if (matchId === matchService.demoMatchId) ticking = false;
   }
 }
 
 function schedule() {
   timer = setTimeout(async () => {
-    await tick();
+    await tick(matchService.demoMatchId);
     if (running) schedule();
-  }, TICK_MS);
+  }, env.DEMO_TICK_MS);
 }
 
 export const simulator = {
@@ -46,7 +47,7 @@ export const simulator = {
   },
 
   /** Process exactly one ball now (admin "tick"). */
-  async tickOnce() {
-    await tick();
+  async tickOnce(matchId = matchService.demoMatchId) {
+    return tick(matchId);
   },
 };

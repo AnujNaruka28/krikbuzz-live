@@ -19,6 +19,7 @@ function toSharedBall(row: {
   is_wicket: boolean;
   batter: string | null;
   bowler: string | null;
+  commentary?: string | null;
   created_at: Date;
 }): Ball {
   return {
@@ -36,7 +37,7 @@ function toSharedBall(row: {
     isWicket: row.is_wicket,
     batter: row.batter,
     bowler: row.bowler,
-    commentary: null,
+    commentary: row.commentary ?? null,
     createdAt: row.created_at.toISOString(),
   };
 }
@@ -51,6 +52,7 @@ export async function replayMissedBalls(
   const rows = await matchRepository.listBallsSince(client.matchId, since);
   let lastSent = since;
   for (const row of rows) {
+    if (client.ws.readyState !== client.ws.OPEN) break;
     const ball = toSharedBall(row);
     client.ws.send(
       JSON.stringify({ type: "ball", seq: ball.seq, ball })

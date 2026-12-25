@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { processDelivery, initialMatchState } from "../engine/match.types.js";
+import { initialMatchState } from "../engine/match.types.js";
 import { processDelivery as engine } from "../engine/match.engine.js";
 import { oversToBowled, runRate } from "../engine/match.types.js";
 

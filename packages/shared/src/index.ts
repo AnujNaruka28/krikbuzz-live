@@ -58,6 +58,7 @@ export const matchSchema = z.object({
   status: matchStatusSchema,
   state: z.record(z.unknown()),
   lastSeq: z.number().int(),
+  cycle: z.number().int().optional(),
 });
 export type Match = z.infer<typeof matchSchema>;
 
@@ -82,6 +83,18 @@ export const createPredictionSchema = z.object({
   bucket: predictionBucketSchema,
 });
 export type CreatePredictionInput = z.infer<typeof createPredictionSchema>;
+
+export const predictionSchema = z.object({
+  id: z.string(),
+  userId: z.string(),
+  matchId: z.string(),
+  innings: z.number().int(),
+  over: z.number().int(),
+  bucket: predictionBucketSchema,
+  points: z.number().int(),
+  scored: z.boolean(),
+});
+export type Prediction = z.infer<typeof predictionSchema>;
 
 export const leaderboardEntrySchema = z.object({
   userId: z.string(),
@@ -135,6 +148,30 @@ export const wsChatMessageSchema = z.object({
 });
 export type WsChatMessage = z.infer<typeof wsChatMessageSchema>;
 
+export const inningsSummarySchema = z.object({
+  id: z.string(),
+  matchId: z.string(),
+  cycle: z.number().int(),
+  innings: z.number().int(),
+  highlights: z.array(z.string()),
+  stats: z.record(z.unknown()),
+  createdAt: z.string(),
+});
+export type InningsSummary = z.infer<typeof inningsSummarySchema>;
+
+export const wsCommentaryMessageSchema = z.object({
+  type: z.literal("commentary"),
+  seq: z.number().int(),
+  commentary: z.string(),
+});
+export type WsCommentaryMessage = z.infer<typeof wsCommentaryMessageSchema>;
+
+export const wsSummaryMessageSchema = z.object({
+  type: z.literal("summary"),
+  summary: inningsSummarySchema,
+});
+export type WsSummaryMessage = z.infer<typeof wsSummaryMessageSchema>;
+
 export const wsErrorMessageSchema = z.object({
   type: z.literal("error"),
   message: z.string(),
@@ -144,4 +181,6 @@ export type WsErrorMessage = z.infer<typeof wsErrorMessageSchema>;
 export type WsServerMessage =
   | WsBallMessage
   | WsChatMessage
+  | WsCommentaryMessage
+  | WsSummaryMessage
   | WsErrorMessage;

@@ -10,7 +10,7 @@
     "dev": "npm run dev -w @krikbuzz/server & npm run dev -w @krikbuzz/web",
     "dev:server": "npm run dev -w @krikbuzz/server",
     "dev:web": "npm run dev -w @krikbuzz/web",
-    "build": "npm run build -w @krikbuzz/shared && npm run build -w @krikbuzz/server && npm run build -w @krikbuzz/web",
+    "build": "npm run build -w @krikbuzz/server && npm run build -w @krikbuzz/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "db:up": "docker compose up -d postgres",
     "db:migrate": "npm run migrate -w @krikbuzz/server"

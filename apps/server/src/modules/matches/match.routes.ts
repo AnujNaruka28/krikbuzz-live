@@ -9,6 +9,8 @@ export const matchRouter = Router();
 matchRouter.get("/", matchController.list);
 matchRouter.get("/:id", matchController.get);
 matchRouter.get("/:id/balls", matchController.balls);
+matchRouter.get("/:id/scorecard", matchController.scorecard);
+matchRouter.get("/:id/summaries", matchController.summaries);
 matchRouter.post(
   "/:id/simulate",
   authenticate,

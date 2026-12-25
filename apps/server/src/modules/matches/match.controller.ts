@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { matchService } from "./match.service.js";
 import { simulator } from "../../simulator/simulator.service.js";
-import { simulateSchema, type SimulateInput } from "./match.dto.js";
+import type { SimulateInput } from "./match.dto.js";
 
 export const matchController = {
   async list(_req: Request, res: Response, next: NextFunction) {
@@ -33,12 +33,29 @@ export const matchController = {
     }
   },
 
+  async scorecard(req: Request, res: Response, next: NextFunction) {
+    try {
+      res.json(await matchService.getScorecard(req.params.id));
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async summaries(req: Request, res: Response, next: NextFunction) {
+    try {
+      res.json({ summaries: await matchService.getSummaries(req.params.id) });
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async simulate(req: Request, res: Response, next: NextFunction) {
     try {
       const { action } = req.body as SimulateInput;
+      let ball = null;
       switch (action) {
         case "tick":
-          await simulator.tickOnce();
+          ball = await simulator.tickOnce(req.params.id);
           break;
         case "start":
           await simulator.start();
@@ -47,7 +64,7 @@ export const matchController = {
           simulator.stop();
           break;
       }
-      res.json({ ok: true, running: simulator.running });
+      res.json({ ok: true, running: simulator.running, ...(ball ? { ball } : {}) });
     } catch (err) {
       next(err);
     }

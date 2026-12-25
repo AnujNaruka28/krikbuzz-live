@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T00:00:00Z",
+  "title": "Design System: Krikbuzz Live",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Live Green",
+        "canonical": "#10b981",
+        "tonalRamp": ["#064e3b", "#047857", "#059669", "#10b981", "#34d399", "#6ee7b7", "#a7f3d0", "#d1fae5"]
+      },
+      "neutral-bg": {
+        "role": "neutral-bg",
+        "displayName": "Stadium Dark",
+        "canonical": "#0f172a",
+        "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1"]
+      },
+      "neutral-surface": {
+        "role": "neutral-surface",
+        "displayName": "Mid-Field",
+        "canonical": "#1e293b",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"]
+      },
+      "accent": {
+        "role": "accent",
+        "displayName": "Amber Alert",
+        "canonical": "#f59e0b",
+        "tonalRamp": ["#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fcd34d", "#fde68a", "#fef3c7"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles and match team names."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Standard text readable at a glance on mobile."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, timestamps, secondary info."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-lift",
+        "value": "0 4px 12px rgba(0,0,0,0.3)",
+        "purpose": "Card hover/active lift for tactile feel."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Standard transition ease for hover/active states."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action button with green background.",
+      "html": "<button class=\"ds-btn-primary">Submit Prediction</button>",
+      "css": ".ds-btn-primary { background: #10b981; color: #fff; padding: 12px 24px; border-radius: 12px; font-weight: 600; transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: #059669; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Surface container with dark background and rounded corners.",
+      "html": "<div class=\"ds-card">Content</div>",
+      "css": ".ds-card { background: #1e293b; border-radius: 16px; padding: 16px; transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.3); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text input with dark background.",
+      "html": "<input class=\"ds-input\" placeholder=\"Type...\" />",
+      "css": ".ds-input { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-radius: 12px; padding: 8px 12px; font-size: 0.875rem; } .ds-input::placeholder { color: #94a3b8; } .ds-input:focus { outline: none; border-color: #10b981; }"
+    },
+    {
+      "name": "Bottom Navigation",
+      "kind": "nav",
+      "refersTo": "bottom-nav",
+      "description": "Fixed bottom nav with 5 emoji-icon tabs.",
+      "html": "<nav class=\"ds-bottom-nav"><ul><li><a class=\"active">🏠<span>Home</span></a></li></ul></nav>",
+      "css": ".ds-bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid #334155; background: #0f172a; padding: 8px; display: flex; justify-content: space-around; } .ds-bottom-nav a { display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; color: #94a3b8; } .ds-bottom-nav a.active { color: #10b981; }"
+    },
+    {
+      "name": "Prediction Bucket Card",
+      "kind": "card",
+      "refersTo": "prediction-bucket",
+      "description": "Selectable bucket card with green active state.",
+      "html": "<button class=\"ds-bucket-card selected">0-5</button>",
+      "css": ".ds-bucket-card { background: #1e293b; border: 2px solid #334155; border-radius: 12px; padding: 12px; color: #f1f5f9; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-bucket-card.selected { border-color: #10b981; background: rgba(16, 185, 129, 0.1); color: #10b981; } .ds-bucket-card:disabled { opacity: 0.5; }"
+    },
+    {
+      "name": "Chat Bubble",
+      "kind": "custom",
+      "refersTo": "chat-bubble",
+      "description": "Message bubble with rounded-2xl corners, green for me.",
+      "html": "<div class=\"ds-chat-bubble me">Message</div>",
+      "css": ".ds-chat-bubble { border-radius: 1rem; padding: 8px 12px; font-size: 0.875rem; max-width: 70%; } .ds-chat-bubble.me { background: #10b981; color: #fff; align-self: flex-end; } .ds-chat-bubble:not(.me) { background: #1e293b; color: #f1f5f9; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Live Stadium",
+    "overview": "Dark, energy-charged interface like stadium floodlights during a night match — real-time urgency and fan engagement are the emotional core. The screen feels alive with live indicators and micro-updates, not a static scorecard. Green accents signal success (correct predictions, wins, positive outcomes), while amber calls attention to urgent or exciting moments (required run rate, countdown, active states). The design is mobile-first because that's where cricket is consumed, with a fixed bottom navigation that keeps all engagement channels one tap away.",
+    "keyCharacteristics": [
+      "Dark zinc base with high-contrast foreground for readability under floodlight conditions",
+      "Green as the success/positive signal, not the primary brand color",
+      "Amber for urgency, countdowns, and attention-grabbing elements",
+      "Lifted cards with subtle shadows on hover/active for tactile feel",
+      "Mobile-optimized max-width (max-w-md) to keep focus on the match"
+    ],
+    "rules": [
+      {
+        "name": "The Green Reward Rule",
+        "body": "Green appears only when something positive happens (live status, correct prediction, win, success state). Never use green for neutral actions or decorative accents.",
+        "section": "colors"
+      },
+      {
+        "name": "The Amber Urgency Rule",
+        "body": "Amber calls attention to time-sensitive or critical information (countdowns, RRR, over completion). Reserve it for moment-to-moment decisions, not persistent labels.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Use green only for success signals (live status, correct predictions, wins)",
+      "Use amber for urgency (countdowns, RRR, important alerts)",
+      "Keep mobile max-width (max-w-md) for focus",
+      "Use lifted shadows on card hover/active for tactile feel",
+      "Reserve rounded-full for avatars and status indicators"
+    ],
+    "donts": [
+      "Use green for neutral buttons or decorative elements",
+      "Use amber for persistent labels or non-urgent info",
+      "Apply shadows to inactive states (use tonal layering instead)",
+      "Break the bottom navigation layout on mobile",
+      "Use bright saturated colors outside the green/amber accent system"
+    ]
+  }
+}

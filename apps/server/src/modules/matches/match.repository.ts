@@ -6,9 +6,10 @@ export interface MatchRow {
   id: string;
   team_a: string;
   team_b: string;
-  status: "scheduled" | "live" | "completed";
+  status: "scheduled" | "live" | "innings_break" | "completed";
   state: Record<string, unknown>;
   last_seq: string; // BIGINT comes back as string
+  cycle: number;
 }
 
 export interface BallRow {
@@ -26,6 +27,7 @@ export interface BallRow {
   is_wicket: boolean;
   batter: string | null;
   bowler: string | null;
+  commentary?: string | null;
   created_at: Date;
 }
 
@@ -81,9 +83,13 @@ export const matchRepository = {
     return rows[0] ?? null;
   },
 
-  async insertBall(client: PoolClient, ball: Omit<BallRow, "id" | "created_at">) {
+  async insertBall(
+    client: PoolClient,
+    ball: Omit<BallRow, "id" | "created_at"> & { cycle: number }
+  ) {
     const { rows } = await client.query<BallRow>(matchQueries.insertBall, [
       ball.match_id,
+      ball.cycle,
       ball.seq,
       ball.innings,
       ball.over_number,
@@ -105,14 +111,20 @@ export const matchRepository = {
     id: string,
     state: Record<string, unknown>,
     lastSeq: number,
-    status: string
+    status: string,
+    cycle: number
   ) {
     await client.query(matchQueries.updateMatchState, [
       JSON.stringify(state),
       lastSeq,
       status,
+      cycle,
       id,
     ]);
+  },
+
+  async pruneOldBalls(matchId: string, minCycleToKeep: number) {
+    await pool.query(matchQueries.pruneOldBalls, [matchId, minCycleToKeep]);
   },
 
   withTransaction: <T>(fn: (client: PoolClient) => Promise<T>) =>
