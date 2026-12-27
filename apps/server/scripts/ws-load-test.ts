@@ -124,10 +124,10 @@ async function runLoadTest() {
   }
 
   if (connected === NUM_CLIENTS && seqErrors === 0 && anyErrors === 0) {
-    console.log("\n✅ LOAD TEST PASSED");
+    console.log("\n LOAD TEST PASSED");
     process.exit(0);
   } else {
-    console.log("\n❌ LOAD TEST FAILED");
+    console.log("\n LOAD TEST FAILED");
     process.exit(1);
   }
 }

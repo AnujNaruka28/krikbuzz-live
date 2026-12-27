@@ -52,30 +52,6 @@ export function onSessionChange(cb: () => void): () => void {
   };
 }
 
-export function saveOfflineSnapshot(key: string, data: unknown) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(
-      `krikbuzz_cache_${key}`,
-      JSON.stringify({ data, savedAt: Date.now() })
-    );
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
-export function loadOfflineSnapshot<T>(
-  key: string
-): { data: T; savedAt: number } | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem(`krikbuzz_cache_${key}`);
-    return raw ? (JSON.parse(raw) as { data: T; savedAt: number }) : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {}

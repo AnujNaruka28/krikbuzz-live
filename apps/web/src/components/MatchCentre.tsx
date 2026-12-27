@@ -26,12 +26,10 @@ import {
 } from "@/lib/matches";
 import {
   getToken,
-  loadOfflineSnapshot,
-  saveOfflineSnapshot,
   WS_URL,
 } from "@/lib/api";
 
-type ConnState = "connecting" | "live" | "reconnecting" | "offline";
+type ConnState = "connecting" | "live" | "reconnecting";
 type Tab = "live" | "scorecard" | "commentary" | "stats";
 
 function badgeClass(ball: Ball): string {
@@ -69,7 +67,6 @@ export function MatchCentre({ matchId }: { matchId: string }) {
   const [tab, setTab] = useState<Tab>("live");
   const [conn, setConn] = useState<ConnState>("connecting");
   const [loading, setLoading] = useState(true);
-  const [offlineMode, setOfflineMode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [alertsEnabled, setAlertsEnabled] = useState(false);
 
@@ -91,7 +88,6 @@ export function MatchCentre({ matchId }: { matchId: string }) {
         if (ball.seq > lastSeq.current) lastSeq.current = ball.seq;
         const next = [...prev, ball].sort((a, b) => a.seq - b.seq);
         const trimmed = next.slice(-240);
-        saveOfflineSnapshot(`balls_${matchId}`, trimmed);
         return trimmed;
       });
 
@@ -123,9 +119,6 @@ export function MatchCentre({ matchId }: { matchId: string }) {
       setMatch(m);
       setScorecard(sc);
       setSummaries(sum.summaries);
-      setOfflineMode(false);
-      saveOfflineSnapshot(`match_${matchId}`, m);
-      saveOfflineSnapshot(`scorecard_${matchId}`, sc);
     } catch {
       // Keep current/cached view on transient poll error
     }
@@ -149,24 +142,9 @@ export function MatchCentre({ matchId }: { matchId: string }) {
         if (b.balls.length) {
           lastSeq.current = b.balls[b.balls.length - 1].seq;
         }
-        saveOfflineSnapshot(`match_${matchId}`, m);
-        saveOfflineSnapshot(`balls_${matchId}`, b.balls.slice(-240));
-        saveOfflineSnapshot(`scorecard_${matchId}`, sc);
       } catch {
         if (cancelled) return;
-        const cachedMatch = loadOfflineSnapshot<Match>(`match_${matchId}`);
-        const cachedBalls = loadOfflineSnapshot<Ball[]>(`balls_${matchId}`);
-        const cachedSc = loadOfflineSnapshot<ScorecardResponse>(
-          `scorecard_${matchId}`
-        );
-        if (cachedMatch) {
-          setMatch(cachedMatch.data);
-          setBalls(cachedBalls?.data ?? []);
-          setScorecard(cachedSc?.data ?? null);
-          setOfflineMode(true);
-        } else {
-          setError("Could not load this match. Please check the server and retry.");
-        }
+        setError("Could not load this match. Please check the server and retry.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -197,7 +175,6 @@ export function MatchCentre({ matchId }: { matchId: string }) {
       ws.onopen = () => {
         attempt = 0;
         setConn("live");
-        setOfflineMode(false);
       };
       ws.onmessage = (ev) => {
         try {
@@ -338,13 +315,8 @@ export function MatchCentre({ matchId }: { matchId: string }) {
               ? "Live"
               : conn === "reconnecting"
                 ? "Reconnecting…"
-                : conn === "connecting"
-                  ? "Connecting…"
-                  : "Offline"}
+                : "Connecting…"}
           </span>
-          {offlineMode && (
-            <span className="text-xs text-amber-300">Cached scorecard</span>
-          )}
         </div>
 
         {canNotify && (
@@ -814,13 +786,13 @@ function StatsTab({ balls, state }: { balls: Ball[]; state?: MatchState }) {
           <h3 className="text-sm font-semibold text-slate-100">
             Runs per over (recent)
           </h3>
-          <div className="mt-4 flex h-32 items-end gap-2">
+          <div className="mt-4 flex h-32 items-end gap-2 overflow-x-auto">
             {oversBreakdown.map((o) => {
               const pct = Math.max(8, Math.round((o.runs / maxOverRuns) * 100));
               return (
                 <div
                   key={o.label}
-                  className="flex flex-1 flex-col items-center gap-1"
+                  className="flex min-w-9 flex-1 flex-col items-center gap-1"
                 >
                   <span className="font-mono text-[11px] text-slate-300 tabular-nums">
                     {o.runs}

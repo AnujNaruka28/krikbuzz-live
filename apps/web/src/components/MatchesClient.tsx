@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Radio, ArrowRight, AlertCircle, RefreshCw } from "lucide-react";
 import type { Match } from "@krikbuzz/shared";
 import { api, oversDisplay, runRate, type MatchState } from "@/lib/matches";
-import { ApiError, loadOfflineSnapshot, saveOfflineSnapshot } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 
 function teamMonogram(name: string): string {
   return name.slice(0, 3).toUpperCase();
@@ -14,27 +14,18 @@ function teamMonogram(name: string): string {
 export function MatchesClient() {
   const [matches, setMatches] = useState<Match[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isOffline, setIsOffline] = useState(false);
 
   async function load() {
     setError(null);
     try {
       const r = await api.listMatches();
       setMatches(r.matches);
-      setIsOffline(false);
-      saveOfflineSnapshot("matches", r.matches);
     } catch (e) {
-      const cached = loadOfflineSnapshot<Match[]>("matches");
-      if (cached) {
-        setMatches(cached.data);
-        setIsOffline(true);
-      } else {
-        setError(
-          e instanceof ApiError
-            ? e.message
-            : "Could not reach the match server. Check your connection and try again."
-        );
-      }
+      setError(
+        e instanceof ApiError
+          ? e.message
+          : "Could not reach the match server. Check your connection and try again."
+      );
     }
   }
 
@@ -108,12 +99,6 @@ export function MatchesClient() {
 
   return (
     <div className="space-y-4">
-      {isOffline && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-medium text-amber-300">
-          Offline mode — showing last cached match snapshot.
-        </div>
-      )}
-
       <ul className="space-y-4">
         {matches.map((m) => {
           const state = m.state as unknown as MatchState | undefined;

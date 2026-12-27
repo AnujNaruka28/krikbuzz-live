@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
-import { PwaRegister } from "@/components/PwaRegister";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,7 +24,6 @@ export const metadata: Metadata = {
   title: "Krikbuzz Live",
   description:
     "Live cricket match centre with real-time scoreboard, predictions, fan chat and grounded Q&A.",
-  manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icon.svg",
     apple: "/icon.svg",
@@ -58,7 +56,6 @@ export default function RootLayout({
           {children}
         </div>
         <BottomNav />
-        <PwaRegister />
       </body>
     </html>
   );
